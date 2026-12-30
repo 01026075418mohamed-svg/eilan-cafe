@@ -3,142 +3,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EILAN CAFE - كارت الولاء</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>EILAN CAFE | كارت الولاء</title>
 
 <style>
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   padding: 20px;
   background: #211710;
-  color: #fff;
-  font-family: Arial;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 430px;
+  margin: 35px auto;
+  padding: 25px;
+  background: #35251b;
+  border: 1px solid #b58a4b;
+  border-radius: 20px;
   text-align: center;
 }
-.container {
-  max-width: 420px;
-  margin: 30px auto;
-  background: #35251b;
-  padding: 25px;
-  border-radius: 18px;
+
+h1 {
+  color: #d6ad65;
+  letter-spacing: 3px;
 }
-h1 { color: #d6ad65; }
+
+.subtitle {
+  color: #e8d4b3;
+  line-height: 1.8;
+}
+
 input, button {
   width: 100%;
-  padding: 14px;
-  margin: 9px 0;
-  box-sizing: border-box;
+  padding: 15px;
+  margin-top: 13px;
+  border: 0;
   border-radius: 9px;
-  border: none;
   font-size: 16px;
 }
+
+input {
+  background: #fff;
+  color: #222;
+  text-align: right;
+}
+
 button {
   background: #c69b56;
   color: #211710;
   font-weight: bold;
+  cursor: pointer;
 }
+
+#message {
+  margin-top: 18px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.card {
+  display: none;
+  margin-top: 25px;
+  padding: 18px;
+  border: 1px solid #d6ad65;
+  border-radius: 15px;
+}
+
 .cups {
   display: flex;
   justify-content: center;
   gap: 10px;
-  margin: 25px 0;
+  margin: 20px 0;
 }
+
 .cup {
-  border: 2px solid #d6ad65;
-  border-radius: 50%;
   width: 48px;
   height: 48px;
+  border: 2px solid #d6ad65;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: 23px;
 }
-#message { color: #e8c98d; }
 </style>
 </head>
 
 <body>
-<div class="container">
-<h1>EILAN CAFE</h1>
-<h3>كارت الولاء الإلكتروني ☕</h3>
 
-<p>سجل بياناتك واحصل على كوب مجاني بعد 4 أكواب مدفوعة.</p>
+<div class="container">
+
+<h1>EILAN</h1>
+<h3>كافيه إيلان ☕</h3>
+
+<p class="subtitle">
+أهلاً بيك في برنامج الولاء<br>
+اجمع 4 أكواب مدفوعة والخامس علينا ❤️
+</p>
 
 <input id="name" placeholder="اكتب اسمك">
-<input id="phone" type="tel" placeholder="رقم الجوال">
 
-<button onclick="registerCustomer()">تسجيل / عرض الكارت</button>
+<input id="phone" type="tel"
+placeholder="اكتب رقم جوالك">
 
-<div id="card" style="display:none">
-<h3>كارتك</h3>
-<div class="cups" id="cups"></div>
-<p id="count"></p>
-</div>
+<button id="registerBtn" onclick="registerCustomer()">
+تسجيل الكارت
+</button>
 
 <p id="message"></p>
+
+<div class="card" id="card">
+<h3>كارت الولاء الخاص بك</h3>
+<p id="customerName"></p>
+
+<div class="cups" id="cups"></div>
+
+<p>الأكواب المدفوعة: 0 من 4</p>
+<p>الكوب الخامس مجاني 🎁</p>
+</div>
+
 </div>
 
 <script>
-const SUPABASE_URL = "https://vjnytyscbguyugdlxong.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ux13dW_YEGGnxi12b1uUcw_ztNxdmHK";
+const FUNCTION_URL =
+"https://vjnytyscbguyugdlxong.supabase.co/functions/v1/eilan-loyalty";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const PUBLIC_KEY =
+"sb_publishable_ux13dW_YEGGnxi12b1uUcw_ztNxdmHK";
 
 async function registerCustomer() {
+
   const name = document.getElementById("name").value.trim();
   const phone = document.getElementById("phone").value.trim();
   const message = document.getElementById("message");
+  const button = document.getElementById("registerBtn");
 
   if (!name || !phone) {
-    message.textContent = "من فضلك اكتب الاسم ورقم الجوال";
+    message.textContent = "اكتب اسمك ورقم جوالك أولاً";
     return;
   }
 
-  message.textContent = "جاري التسجيل...";
+  button.disabled = true;
+  message.textContent = "جاري تسجيل بياناتك...";
 
-  const { data: customer, error } = await db
-    .from("customers")
-    .insert([{ name, phone }])
-    .select("id")
-    .single();
+  try {
 
-  if (error) {
-    message.textContent = "خطأ التسجيل: " + error.message;
-    return;
-  }
+    const response = await fetch(FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": PUBLIC_KEY
+      },
+      body: JSON.stringify({
+        action: "register",
+        name: name,
+        phone: phone
+      })
+    });
 
-  const { error: cardError } = await db
-    .from("loyalty_cards")
-    .insert([{
-      customer_id: customer.id,
-      cups: 0,
-      rewards: 0
-    }]);
+    const result = await response.json();
 
-  if (cardError) {
-    message.textContent = "تم التسجيل لكن تعذر إنشاء الكارت: " + cardError.message;
-    return;
-  }
-
-  message.textContent = "تم التسجيل بنجاح ❤️";
-
-  document.getElementById("card").style.display = "block";
-  showCups(0);
-}
-
-function showCups(number) {
-  const area = document.getElementById("cups");
-  area.innerHTML = "";
-
-  for (let i = 0; i < 4; i++) {
-    const cup = document.createElement("div");
-    cup.className = "cup";
-    cup.textContent = i < number ? "☕" : "○";
-    area.appendChild(cup);
-  }
-
-  document.getElementById("count").textContent =
-    "الأكواب المدفوعة: " + number + " من 4";
-}
-</script>
-</body>
-</html>
+    if (!response.ok || !
