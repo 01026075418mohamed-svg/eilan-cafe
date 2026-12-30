@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EILAN CAFE - كارت الولاء</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #211710;
+  color: #fff;
+  font-family: Arial;
+  text-align: center;
+}
+.container {
+  max-width: 420px;
+  margin: 30px auto;
+  background: #35251b;
+  padding: 25px;
+  border-radius: 18px;
+}
+h1 { color: #d6ad65; }
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0;
+  box-sizing: border-box;
+  border-radius: 9px;
+  border: none;
+  font-size: 16px;
+}
+button {
+  background: #c69b56;
+  color: #211710;
+  font-weight: bold;
+}
+.cups {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px 0;
+}
+.cup {
+  border: 2px solid #d6ad65;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+#message { color: #e8c98d; }
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>EILAN CAFE</h1>
+<h3>كارت الولاء الإلكتروني ☕</h3>
+
+<p>سجل بياناتك واحصل على كوب مجاني بعد 4 أكواب مدفوعة.</p>
+
+<input id="name" placeholder="اكتب اسمك">
+<input id="phone" type="tel" placeholder="رقم الجوال">
+
+<button onclick="registerCustomer()">تسجيل / عرض الكارت</button>
+
+<div id="card" style="display:none">
+<h3>كارتك</h3>
+<div class="cups" id="cups"></div>
+<p id="count"></p>
+</div>
+
+<p id="message"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://vjnytyscbguyugdlxong.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ux13dW_YEGGnxi12b1uUcw_ztNxdmHK";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function registerCustomer() {
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const message = document.getElementById("message");
+
+  if (!name || !phone) {
+    message.textContent = "من فضلك اكتب الاسم ورقم الجوال";
+    return;
+  }
+
+  message.textContent = "جاري التسجيل...";
+
+  const { data: customer, error } = await db
+    .from("customers")
+    .insert([{ name, phone }])
+    .select("id")
+    .single();
+
+  if (error) {
+    message.textContent = "خطأ التسجيل: " + error.message;
+    return;
+  }
+
+  const { error: cardError } = await db
+    .from("loyalty_cards")
+    .insert([{
+      customer_id: customer.id,
+      cups: 0,
+      rewards: 0
+    }]);
+
+  if (cardError) {
+    message.textContent = "تم التسجيل لكن تعذر إنشاء الكارت: " + cardError.message;
+    return;
+  }
+
+  message.textContent = "تم التسجيل بنجاح ❤️";
+
+  document.getElementById("card").style.display = "block";
+  showCups(0);
+}
+
+function showCups(number) {
+  const area = document.getElementById("cups");
+  area.innerHTML = "";
+
+  for (let i = 0; i < 4; i++) {
+    const cup = document.createElement("div");
+    cup.className = "cup";
+    cup.textContent = i < number ? "☕" : "○";
+    area.appendChild(cup);
+  }
+
+  document.getElementById("count").textContent =
+    "الأكواب المدفوعة: " + number + " من 4";
+}
+</script>
+</body>
+</html>
