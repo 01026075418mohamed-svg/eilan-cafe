@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EILAN CAFE | كارت الولاء</title>
+<title>EILAN CAFE - Loyalty Card</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -12,20 +12,20 @@ body {
   margin:0;
   font-family:Arial;
   background:#211710;
-  color:#fff;
+  color:white;
   text-align:center;
 }
 .container {
   max-width:420px;
-  margin:30px auto;
-  padding:20px;
+  margin:25px auto;
+  padding:18px;
 }
-h1 { color:#d8b47a; }
+h1 {color:#d8b47a;font-size:32px}
 .card {
   background:linear-gradient(135deg,#4b3020,#17100b);
   border:2px solid #c8a36a;
   border-radius:20px;
-  padding:25px;
+  padding:22px;
   margin:20px 0;
 }
 input,button {
@@ -41,6 +41,7 @@ button {
   background:#c8a36a;
   color:#211710;
   font-weight:bold;
+  cursor:pointer;
 }
 .cups {
   display:grid;
@@ -54,18 +55,26 @@ button {
   border-radius:50%;
   padding:15px 5px;
 }
-.active { background:#c8a36a;color:#211710; }
-.hidden { display:none; }
+.active {
+  background:#c8a36a;
+  color:#211710;
+}
+#message {
+  color:#d8b47a;
+  font-weight:bold;
+}
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <h1>EILAN CAFE</h1>
-<p>كارت الولاء الرقمي</p>
+<p>كارت الولاء الرقمي ☕</p>
 
 <div class="card">
+
 <h2>كارت العميل</h2>
 
 <input id="name" placeholder="اسم العميل">
@@ -74,25 +83,32 @@ button {
 <button onclick="register()">تسجيل / عرض الكارت</button>
 
 <h3 id="customerName"></h3>
+
 <div class="cups" id="cups"></div>
-<h3 id="status">كل 4 أكواب والخامس مجاني ☕</h3>
+
+<h3 id="status">كل 4 أكواب والخامس مجاني 🎁</h3>
+
 </div>
 
 <div class="card">
+
 <h2>لوحة الكاشير</h2>
 
 <input id="cashPhone" placeholder="رقم جوال العميل">
 <input id="pin" type="password" placeholder="رمز الكاشير">
 
-<button onclick="addCup()">إضافة كوب للعميل</button>
-<button onclick="redeem()">تسجيل استخدام القهوة المجانية</button>
+<button onclick="addCup()">إضافة كوب مدفوع</button>
+
+<button onclick="redeem()">استخدام القهوة المجانية</button>
 
 <p id="message"></p>
+
 </div>
 
 </div>
 
 <script>
+
 const SUPABASE_URL =
 "https://vjnytyscbguyugdlxong.supabase.co";
 
@@ -107,178 +123,235 @@ SUPABASE_KEY
 let currentCustomer = null;
 
 async function register() {
-  const name = document.getElementById("name").value.trim();
-  const phone = document.getElementById("phone").value.trim();
 
-  if (!name || !/^05\d{8}$/.test(phone)) {
-    alert("اكتب الاسم ورقم الجوال الصحيح");
-    return;
-  }
+const name = document.getElementById("name").value.trim();
+const phone = document.getElementById("phone").value.trim();
 
-  let {data:customer,error} = await db
-    .from("customers")
-    .select("*")
-    .eq("phone",phone)
-    .maybeSingle();
+if(!name || !/^05\d{8}$/.test(phone)) {
+alert("اكتب الاسم ورقم الجوال الصحيح");
+return;
+}
 
-  if (!customer) {
-    const result = await db
-      .from("customers")
-      .insert({name:name,phone:phone})
-      .select()
-      .single();
+let {data:customer,error} = await db
+.from("customers")
+.select("*")
+.eq("phone",phone)
+.maybeSingle();
 
-    customer = result.data;
-    error = result.error;
-  }
+if(error) {
+alert("خطأ في البحث عن العميل");
+return;
+}
 
-  if (error || !customer) {
-    alert("تعذر تسجيل العميل");
-    return;
-  }
+if(!customer) {
 
-  currentCustomer = customer;
-  await loadCard();
+const result = await db
+.from("customers")
+.insert({name,phone})
+.select()
+.single();
+
+customer = result.data;
+
+if(result.error) {
+alert("تعذر تسجيل العميل");
+return;
+}
+
+}
+
+currentCustomer = customer;
+
+await loadCard();
+
 }
 
 async function loadCard() {
-  const {data,error} = await db
-    .from("loyalty_cards")
-    .select("*")
-    .eq("customer_id",currentCustomer.id)
-    .maybeSingle();
 
-  if(error) {
-    alert("تعذر تحميل الكارت");
-    return;
-  }
+const {data,error} = await db
+.from("loyalty_cards")
+.select("*")
+.eq("customer_id",currentCustomer.id)
+.maybeSingle();
 
-  document.getElementById("customerName").innerText =
-    currentCustomer.name;
+if(error) {
+alert("تعذر تحميل بطاقة الولاء");
+return;
+}
 
-  const cups = data ? data.cups : 0;
+document.getElementById("customerName").innerText =
+currentCustomer.name;
 
-  document.getElementById("cups").innerHTML = "";
+const cups = data ? data.cups : 0;
 
-  for(let i=1;i<=4;i++) {
-    document.getElementById("cups").innerHTML +=
-      `<div class="cup ${i<=cups?'active':''}">☕ ${i}</div>`;
-  }
+document.getElementById("cups").innerHTML = "";
 
-  document.getElementById("status").innerText =
-    cups>=4 ? "مبروك! القهوة الخامسة مجانية 🎉"
-    : `جمعت ${cups} من 4 أكواب`;
+for(let i=1;i<=4;i++) {
+
+document.getElementById("cups").innerHTML +=
+`<div class="cup ${i<=cups?'active':''}">
+☕ ${i}
+</div>`;
+
+}
+
+document.getElementById("status").innerText =
+cups>=4
+? "🎉 مبروك! القهوة الخامسة مجانية"
+: `جمعت ${cups} من 4 أكواب`;
+
 }
 
 async function addCup() {
-  if(document.getElementById("pin").value !== "2468") {
-    alert("رمز الكاشير غير صحيح");
-    return;
-  }
 
-  const phone = document.getElementById("cashPhone").value.trim();
+if(document.getElementById("pin").value !== "2468") {
+alert("رمز الكاشير غير صحيح");
+return;
+}
 
-  const {data:customer,error} = await db
-    .from("customers")
-    .select("*")
-    .eq("phone",phone)
-    .maybeSingle();
+const phone = document.getElementById("cashPhone").value.trim();
 
-  if(error || !customer) {
-    alert("العميل غير مسجل");
-    return;
-  }
+const {data:customer,error} = await db
+.from("customers")
+.select("*")
+.eq("phone",phone)
+.maybeSingle();
 
-  let {data:card} = await db
-    .from("loyalty_cards")
-    .select("*")
-    .eq("customer_id",customer.id)
-    .maybeSingle();
+if(error || !customer) {
+alert("العميل غير مسجل");
+return;
+}
 
-  if(!card) {
-    const result = await db
-      .from("loyalty_cards")
-      .insert({customer_id:customer.id,cups:0,rewards:0})
-      .select()
-      .single();
+let {data:card,error:cardError} = await db
+.from("loyalty_cards")
+.select("*")
+.eq("customer_id",customer.id)
+.maybeSingle();
 
-    card = result.data;
-  }
+if(cardError) {
+alert("تعذر قراءة بطاقة الولاء");
+return;
+}
 
-  if(card.cups>=4) {
-    alert("العميل يستحق القهوة المجانية، سجل استخدامها أولاً");
-    return;
-  }
+if(!card) {
 
-  const {error:updateError} = await db
-    .from("loyalty_cards")
-    .update({cups:card.cups+1,updated_at:new Date().toISOString()})
-    .eq("id",card.id);
+const result = await db
+.from("loyalty_cards")
+.insert({
+customer_id:customer.id,
+cups:0,
+rewards:0
+})
+.select()
+.single();
 
-  if(updateError) {
-    alert("تعذر إضافة الكوب");
-    return;
-  }
+card = result.data;
 
-  document.getElementById("message").innerText =
-    "تم إضافة كوب بنجاح ☕";
+if(result.error) {
+alert("تعذر إنشاء بطاقة الولاء");
+return;
+}
 
-  if(currentCustomer && currentCustomer.id===customer.id) {
-    await loadCard();
-  }
+}
+
+if(card.cups>=4) {
+alert("العميل يستحق القهوة المجانية أولاً");
+return;
+}
+
+// تسجيل الزيارة
+
+const visit = await db
+.from("visits")
+.insert({
+customer_id:customer.id,
+visit_date:new Date().toISOString()
+});
+
+if(visit.error) {
+alert("تعذر تسجيل الزيارة: "+visit.error.message);
+return;
+}
+
+// إضافة كوب
+
+const update = await db
+.from("loyalty_cards")
+.update({
+cups:card.cups+1,
+updated_at:new Date().toISOString()
+})
+.eq("id",card.id);
+
+if(update.error) {
+alert("تعذر تحديث عدد الأكواب");
+return;
+}
+
+document.getElementById("message").innerText =
+"تم تسجيل الكوب بنجاح ☕";
+
+if(currentCustomer && currentCustomer.id===customer.id) {
+await loadCard();
+}
+
 }
 
 async function redeem() {
-  if(document.getElementById("pin").value !== "2468") {
-    alert("رمز الكاشير غير صحيح");
-    return;
-  }
 
-  const phone = document.getElementById("cashPhone").value.trim();
-
-  const {data:customer} = await db
-    .from("customers")
-    .select("*")
-    .eq("phone",phone)
-    .maybeSingle();
-
-  if(!customer) {
-    alert("العميل غير مسجل");
-    return;
-  }
-
-  const {data:card} = await db
-    .from("loyalty_cards")
-    .select("*")
-    .eq("customer_id",customer.id)
-    .maybeSingle();
-
-  if(!card || card.cups<4) {
-    alert("العميل لم يجمع 4 أكواب بعد");
-    return;
-  }
-
-  const {error} = await db
-    .from("loyalty_cards")
-    .update({
-      cups:0,
-      rewards:card.rewards+1,
-      updated_at:new Date().toISOString()
-    })
-    .eq("id",card.id);
-
-  if(error) {
-    alert("تعذر تسجيل المكافأة");
-    return;
-  }
-
-  document.getElementById("message").innerText =
-    "تم تسجيل القهوة المجانية 🎉";
-
-  if(currentCustomer && currentCustomer.id===customer.id) {
-    await loadCard();
-  }
+if(document.getElementById("pin").value !== "2468") {
+alert("رمز الكاشير غير صحيح");
+return;
 }
+
+const phone = document.getElementById("cashPhone").value.trim();
+
+const {data:customer,error} = await db
+.from("customers")
+.select("*")
+.eq("phone",phone)
+.maybeSingle();
+
+if(error || !customer) {
+alert("العميل غير مسجل");
+return;
+}
+
+const {data:card,error:cardError} = await db
+.from("loyalty_cards")
+.select("*")
+.eq("customer_id",customer.id)
+.maybeSingle();
+
+if(cardError || !card || card.cups<4) {
+alert("العميل لم يجمع 4 أكواب بعد");
+return;
+}
+
+const result = await db
+.from("loyalty_cards")
+.update({
+cups:0,
+rewards:card.rewards+1,
+updated_at:new Date().toISOString()
+})
+.eq("id",card.id);
+
+if(result.error) {
+alert("تعذر تسجيل المكافأة");
+return;
+}
+
+document.getElementById("message").innerText =
+"🎉 تم تسجيل القهوة المجانية";
+
+if(currentCustomer && currentCustomer.id===customer.id) {
+await loadCard();
+}
+
+}
+
 </script>
+
 </body>
 </html>
