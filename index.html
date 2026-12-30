@@ -3,65 +3,68 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EILAN CAFE - Loyalty Card</title>
+<title>EILAN CAFE | كارت الولاء</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 body {
-  margin:0;
-  font-family:Arial;
-  background:#211710;
-  color:white;
-  text-align:center;
+margin:0;
+font-family:Arial;
+background:#211710;
+color:white;
+text-align:center;
 }
 .container {
-  max-width:420px;
-  margin:25px auto;
-  padding:18px;
+max-width:420px;
+margin:25px auto;
+padding:18px;
 }
-h1 {color:#d8b47a;font-size:32px}
+h1 {
+color:#d8b47a;
+font-size:32px;
+}
 .card {
-  background:linear-gradient(135deg,#4b3020,#17100b);
-  border:2px solid #c8a36a;
-  border-radius:20px;
-  padding:22px;
-  margin:20px 0;
+background:linear-gradient(135deg,#4b3020,#17100b);
+border:2px solid #c8a36a;
+border-radius:20px;
+padding:22px;
+margin:20px 0;
 }
 input,button {
-  width:100%;
-  box-sizing:border-box;
-  padding:14px;
-  margin:8px 0;
-  border-radius:10px;
-  border:none;
-  font-size:16px;
+width:100%;
+box-sizing:border-box;
+padding:14px;
+margin:8px 0;
+border-radius:10px;
+border:none;
+font-size:16px;
 }
 button {
-  background:#c8a36a;
-  color:#211710;
-  font-weight:bold;
-  cursor:pointer;
+background:#c8a36a;
+color:#211710;
+font-weight:bold;
+cursor:pointer;
 }
 .cups {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:10px;
-  margin:20px 0;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px;
+margin:20px 0;
 }
 .cup {
-  background:#33251b;
-  border:1px solid #c8a36a;
-  border-radius:50%;
-  padding:15px 5px;
+background:#33251b;
+border:1px solid #c8a36a;
+border-radius:50%;
+padding:15px 5px;
 }
 .active {
-  background:#c8a36a;
-  color:#211710;
+background:#c8a36a;
+color:#211710;
 }
 #message {
-  color:#d8b47a;
-  font-weight:bold;
+color:#d8b47a;
+font-weight:bold;
 }
 </style>
 </head>
@@ -99,7 +102,7 @@ button {
 
 <button onclick="addCup()">إضافة كوب مدفوع</button>
 
-<button onclick="redeem()">استخدام القهوة المجانية</button>
+<button onclick="redeem()">صرف القهوة المجانية</button>
 
 <p id="message"></p>
 
@@ -223,135 +226,4 @@ return;
 }
 
 let {data:card,error:cardError} = await db
-.from("loyalty_cards")
-.select("*")
-.eq("customer_id",customer.id)
-.maybeSingle();
-
-if(cardError) {
-alert("تعذر قراءة بطاقة الولاء");
-return;
-}
-
-if(!card) {
-
-const result = await db
-.from("loyalty_cards")
-.insert({
-customer_id:customer.id,
-cups:0,
-rewards:0
-})
-.select()
-.single();
-
-card = result.data;
-
-if(result.error) {
-alert("تعذر إنشاء بطاقة الولاء");
-return;
-}
-
-}
-
-if(card.cups>=4) {
-alert("العميل يستحق القهوة المجانية أولاً");
-return;
-}
-
-// تسجيل الزيارة
-
-const visit = await db
-.from("visits")
-.insert({
-customer_id:customer.id,
-visit_date:new Date().toISOString()
-});
-
-if(visit.error) {
-alert("تعذر تسجيل الزيارة: "+visit.error.message);
-return;
-}
-
-// إضافة كوب
-
-const update = await db
-.from("loyalty_cards")
-.update({
-cups:card.cups+1,
-updated_at:new Date().toISOString()
-})
-.eq("id",card.id);
-
-if(update.error) {
-alert("تعذر تحديث عدد الأكواب");
-return;
-}
-
-document.getElementById("message").innerText =
-"تم تسجيل الكوب بنجاح ☕";
-
-if(currentCustomer && currentCustomer.id===customer.id) {
-await loadCard();
-}
-
-}
-
-async function redeem() {
-
-if(document.getElementById("pin").value !== "2468") {
-alert("رمز الكاشير غير صحيح");
-return;
-}
-
-const phone = document.getElementById("cashPhone").value.trim();
-
-const {data:customer,error} = await db
-.from("customers")
-.select("*")
-.eq("phone",phone)
-.maybeSingle();
-
-if(error || !customer) {
-alert("العميل غير مسجل");
-return;
-}
-
-const {data:card,error:cardError} = await db
-.from("loyalty_cards")
-.select("*")
-.eq("customer_id",customer.id)
-.maybeSingle();
-
-if(cardError || !card || card.cups<4) {
-alert("العميل لم يجمع 4 أكواب بعد");
-return;
-}
-
-const result = await db
-.from("loyalty_cards")
-.update({
-cups:0,
-rewards:card.rewards+1,
-updated_at:new Date().toISOString()
-})
-.eq("id",card.id);
-
-if(result.error) {
-alert("تعذر تسجيل المكافأة");
-return;
-}
-
-document.getElementById("message").innerText =
-"🎉 تم تسجيل القهوة المجانية";
-
-if(currentCustomer && currentCustomer.id===customer.id) {
-await loadCard();
-}
-
-}
-
-</script>
-
-</body>
-</html>
+.from("lo
