@@ -1,78 +1,284 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17120e">
 <title>EILAN CAFE | كارت الولاء</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#17120e;--card:#241c16;--gold:#d9b477;--cream:#f7ead7;--muted:#b8a895;--green:#315b43}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#3a2a1c,#17120e 55%);font-family:Arial,Tahoma,sans-serif;color:var(--cream);min-height:100vh;padding:20px}
-main{max-width:520px;margin:auto}.brand{text-align:center;margin:12px 0 24px}.brand h1{letter-spacing:5px;color:var(--gold);margin:0;font-size:34px}.brand p{color:var(--muted);margin:8px 0}
-.panel{background:var(--card);border:1px solid #59432b;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 10px 30px #0004}
-h2{font-size:20px;margin:0 0 16px;color:var(--gold)}label{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
-input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #5c4935;background:#17120e;color:white;font-size:16px}
-button{width:100%;border:0;border-radius:11px;padding:14px;margin-top:12px;background:var(--gold);color:#20170f;font-weight:bold;font-size:16px;cursor:pointer}
-button.secondary{background:#3a2d21;color:var(--cream);border:1px solid #5c4935}
-.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}.stamp{aspect-ratio:1;border:1px dashed #a88a5e;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#c4a575;font-size:20px}.stamp.done{background:var(--gold);color:#24180c;border-style:solid}.status{text-align:center;color:var(--gold);font-weight:bold;margin:10px 0}.small{font-size:12px;color:var(--muted);line-height:1.6}.hidden{display:none}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button{margin:0}.notice{background:#35291d;border-radius:10px;padding:12px;color:#e4c997;font-size:13px;line-height:1.6}
+body {
+  margin:0;
+  font-family:Arial;
+  background:#211710;
+  color:#fff;
+  text-align:center;
+}
+.container {
+  max-width:420px;
+  margin:30px auto;
+  padding:20px;
+}
+h1 { color:#d8b47a; }
+.card {
+  background:linear-gradient(135deg,#4b3020,#17100b);
+  border:2px solid #c8a36a;
+  border-radius:20px;
+  padding:25px;
+  margin:20px 0;
+}
+input,button {
+  width:100%;
+  box-sizing:border-box;
+  padding:14px;
+  margin:8px 0;
+  border-radius:10px;
+  border:none;
+  font-size:16px;
+}
+button {
+  background:#c8a36a;
+  color:#211710;
+  font-weight:bold;
+}
+.cups {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin:20px 0;
+}
+.cup {
+  background:#33251b;
+  border:1px solid #c8a36a;
+  border-radius:50%;
+  padding:15px 5px;
+}
+.active { background:#c8a36a;color:#211710; }
+.hidden { display:none; }
 </style>
 </head>
+
 <body>
-<main>
-<header class="brand"><h1>EILAN</h1><p>CAFE • كارت الولاء الرقمي</p></header>
-<div class="panel">
+<div class="container">
+
+<h1>EILAN CAFE</h1>
+<p>كارت الولاء الرقمي</p>
+
+<div class="card">
 <h2>كارت العميل</h2>
-<label>اسم العميل</label><input id="name" placeholder="اكتب اسمك">
-<label>رقم الجوال</label><input id="phone" inputmode="tel" placeholder="05xxxxxxxx">
-<button onclick="showCard()">عرض كارت الولاء</button>
-<div id="card" class="hidden">
-<div class="stamps" id="stamps"></div>
-<div class="status" id="status"></div>
-<p class="small">كل 4 أكواب مدفوعة = الكوب الخامس مجانًا. احتفظ بنفس رقم الجوال في كل زيارة.</p>
+
+<input id="name" placeholder="اسم العميل">
+<input id="phone" placeholder="رقم الجوال 05xxxxxxxx">
+
+<button onclick="register()">تسجيل / عرض الكارت</button>
+
+<h3 id="customerName"></h3>
+<div class="cups" id="cups"></div>
+<h3 id="status">كل 4 أكواب والخامس مجاني ☕</h3>
 </div>
-</div>
-<div class="panel">
+
+<div class="card">
 <h2>لوحة الكاشير</h2>
-<div class="notice">تجربة أولية على نفس الجهاز فقط. قبل استخدامها مع العملاء، يلزم ربط قاعدة بيانات آمنة حتى تتزامن الكروت بين جوالات العملاء والكاشير.</div>
-<label>رقم جوال العميل</label><input id="cashphone" inputmode="tel" placeholder="رقم العميل المسجل">
-<label>رمز الكاشير</label><input id="pin" type="password" placeholder="الرمز التجريبي: 2468">
-<button onclick="addCup()">تسجيل كوب مدفوع</button>
-<button class="secondary" onclick="redeem()">تسجيل استخدام كوب مجاني</button>
-<p id="msg" class="status"></p>
+
+<input id="cashPhone" placeholder="رقم جوال العميل">
+<input id="pin" type="password" placeholder="رمز الكاشير">
+
+<button onclick="addCup()">إضافة كوب للعميل</button>
+<button onclick="redeem()">تسجيل استخدام القهوة المجانية</button>
+
+<p id="message"></p>
 </div>
-<footer class="small" style="text-align:center">EILAN CAFE • بيشة، شارع الستين</footer>
-</main>
+
+</div>
+
 <script>
-const KEY='eilan_loyalty_demo_v1';
-function db(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
-function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
-function phoneClean(p){return p.replace(/\D/g,'')}
-function getCustomer(p){let d=db();return d[p]||{name:'',cups:0,free:0}}
-function showCard(){
- let n=document.getElementById('name').value.trim(),p=phoneClean(document.getElementById('phone').value);
- if(n.length<2||p.length<9){alert('اكتب الاسم ورقم جوال صحيح');return}
- let d=db();d[p]=d[p]||{name:n,cups:0,free:0};d[p].name=n;save(d);render(p);document.getElementById('card').classList.remove('hidden');
+const SUPABASE_URL =
+"https://vjnytyscbguyugdlxong.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_ux13dW_YEGGnxi12b1uUcw_ztNxdmHK";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let currentCustomer = null;
+
+async function register() {
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+
+  if (!name || !/^05\d{8}$/.test(phone)) {
+    alert("اكتب الاسم ورقم الجوال الصحيح");
+    return;
+  }
+
+  let {data:customer,error} = await db
+    .from("customers")
+    .select("*")
+    .eq("phone",phone)
+    .maybeSingle();
+
+  if (!customer) {
+    const result = await db
+      .from("customers")
+      .insert({name:name,phone:phone})
+      .select()
+      .single();
+
+    customer = result.data;
+    error = result.error;
+  }
+
+  if (error || !customer) {
+    alert("تعذر تسجيل العميل");
+    return;
+  }
+
+  currentCustomer = customer;
+  await loadCard();
 }
-function render(p){
- let c=getCustomer(p),s=document.getElementById('stamps');s.innerHTML='';
- for(let i=1;i<=4;i++){let x=document.createElement('div');x.className='stamp '+(i<=c.cups?'done':'');x.textContent=i<=c.cups?'☕':'＋';s.appendChild(x)}
- let f=document.createElement('div');f.className='stamp '+(c.free?'done':'');f.textContent=c.free?'🎁':'مجاني';s.appendChild(f);
- document.getElementById('status').textContent=c.cups>=4?'مبروك! كوبك الخامس مجاني 🎁':`جمعت ${c.cups} من 4 أكواب`;
+
+async function loadCard() {
+  const {data,error} = await db
+    .from("loyalty_cards")
+    .select("*")
+    .eq("customer_id",currentCustomer.id)
+    .maybeSingle();
+
+  if(error) {
+    alert("تعذر تحميل الكارت");
+    return;
+  }
+
+  document.getElementById("customerName").innerText =
+    currentCustomer.name;
+
+  const cups = data ? data.cups : 0;
+
+  document.getElementById("cups").innerHTML = "";
+
+  for(let i=1;i<=4;i++) {
+    document.getElementById("cups").innerHTML +=
+      `<div class="cup ${i<=cups?'active':''}">☕ ${i}</div>`;
+  }
+
+  document.getElementById("status").innerText =
+    cups>=4 ? "مبروك! القهوة الخامسة مجانية 🎉"
+    : `جمعت ${cups} من 4 أكواب`;
 }
-function addCup(){
- if(document.getElementById('pin').value!=='2468'){document.getElementById('msg').textContent='رمز الكاشير غير صحيح';return}
- let p=phoneClean(document.getElementById('cashphone').value);if(p.length<9){document.getElementById('msg').textContent='اكتب رقم العميل';return}
- let d=db();if(!d[p]){document.getElementById('msg').textContent='العميل غير مسجل؛ خليه يسجل كارت الأول';return}
- if(d[p].cups>=4){d[p].free=1;document.getElementById('msg').textContent='العميل مستحق كوب مجاني. استخدم زر تسجيل المجاني';save(d);return}
- d[p].cups++;save(d);document.getElementById('msg').textContent='تم تسجيل كوب بنجاح. إجمالي الأكواب: '+d[p].cups;
- if(document.getElementById('phone').value && phoneClean(document.getElementById('phone').value)===p)render(p);
+
+async function addCup() {
+  if(document.getElementById("pin").value !== "2468") {
+    alert("رمز الكاشير غير صحيح");
+    return;
+  }
+
+  const phone = document.getElementById("cashPhone").value.trim();
+
+  const {data:customer,error} = await db
+    .from("customers")
+    .select("*")
+    .eq("phone",phone)
+    .maybeSingle();
+
+  if(error || !customer) {
+    alert("العميل غير مسجل");
+    return;
+  }
+
+  let {data:card} = await db
+    .from("loyalty_cards")
+    .select("*")
+    .eq("customer_id",customer.id)
+    .maybeSingle();
+
+  if(!card) {
+    const result = await db
+      .from("loyalty_cards")
+      .insert({customer_id:customer.id,cups:0,rewards:0})
+      .select()
+      .single();
+
+    card = result.data;
+  }
+
+  if(card.cups>=4) {
+    alert("العميل يستحق القهوة المجانية، سجل استخدامها أولاً");
+    return;
+  }
+
+  const {error:updateError} = await db
+    .from("loyalty_cards")
+    .update({cups:card.cups+1,updated_at:new Date().toISOString()})
+    .eq("id",card.id);
+
+  if(updateError) {
+    alert("تعذر إضافة الكوب");
+    return;
+  }
+
+  document.getElementById("message").innerText =
+    "تم إضافة كوب بنجاح ☕";
+
+  if(currentCustomer && currentCustomer.id===customer.id) {
+    await loadCard();
+  }
 }
-function redeem(){
- if(document.getElementById('pin').value!=='2468'){document.getElementById('msg').textContent='رمز الكاشير غير صحيح';return}
- let p=phoneClean(document.getElementById('cashphone').value),d=db();
- if(!d[p]||d[p].cups<4){document.getElementById('msg').textContent='العميل لم يكمل 4 أكواب بعد';return}
- d[p].cups=0;d[p].free=0;save(d);document.getElementById('msg').textContent='تم تسجيل الكوب المجاني وبدأ كارت جديد';
- if(document.getElementById('phone').value && phoneClean(document.getElementById('phone').value)===p)render(p);
+
+async function redeem() {
+  if(document.getElementById("pin").value !== "2468") {
+    alert("رمز الكاشير غير صحيح");
+    return;
+  }
+
+  const phone = document.getElementById("cashPhone").value.trim();
+
+  const {data:customer} = await db
+    .from("customers")
+    .select("*")
+    .eq("phone",phone)
+    .maybeSingle();
+
+  if(!customer) {
+    alert("العميل غير مسجل");
+    return;
+  }
+
+  const {data:card} = await db
+    .from("loyalty_cards")
+    .select("*")
+    .eq("customer_id",customer.id)
+    .maybeSingle();
+
+  if(!card || card.cups<4) {
+    alert("العميل لم يجمع 4 أكواب بعد");
+    return;
+  }
+
+  const {error} = await db
+    .from("loyalty_cards")
+    .update({
+      cups:0,
+      rewards:card.rewards+1,
+      updated_at:new Date().toISOString()
+    })
+    .eq("id",card.id);
+
+  if(error) {
+    alert("تعذر تسجيل المكافأة");
+    return;
+  }
+
+  document.getElementById("message").innerText =
+    "تم تسجيل القهوة المجانية 🎉";
+
+  if(currentCustomer && currentCustomer.id===customer.id) {
+    await loadCard();
+  }
 }
 </script>
-</body></html>
+</body>
+</html>
