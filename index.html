@@ -3,114 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EILAN CAFE | كارت الولاء</title>
+<title>EILAN CAFE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial;
- background:#211710;
- color:#fff;
-}
-header{
- text-align:center;
- padding:28px 10px;
- background:#140e0a;
- border-bottom:2px solid #c49a55;
-}
-header h1{
- color:#d6ad69;
- letter-spacing:4px;
- margin:0;
- font-size:32px;
-}
+body{margin:0;background:#211710;color:white;font-family:Arial}
+header{text-align:center;padding:30px;background:#140e0a;border-bottom:2px solid #c49a55}
+header h1{color:#d6ad69;font-size:38px;letter-spacing:5px;margin:0}
 header p{color:#d6ad69}
 .container{max-width:600px;margin:auto;padding:15px}
-.box{
- background:#302117;
- border:1px solid #80603a;
- border-radius:14px;
- padding:18px;
- margin:15px 0;
-}
-h2{color:#d6ad69;font-size:20px}
-input{
- width:100%;
- padding:13px;
- margin:7px 0;
- border:1px solid #a17b4a;
- border-radius:8px;
- background:#211710;
- color:white;
- font-size:16px;
-}
-button{
- width:100%;
- padding:13px;
- margin:6px 0;
- border:0;
- border-radius:8px;
- background:#c49a55;
- color:#211710;
- font-weight:bold;
- font-size:16px;
- cursor:pointer;
-}
-button.secondary{
- background:#493323;
- color:white;
- border:1px solid #c49a55;
-}
-.result{
- background:#211710;
- border:1px solid #c49a55;
- padding:15px;
- border-radius:10px;
- margin-top:12px;
-}
-.cups{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:10px;
- margin:15px 0;
-}
-.cup{
- border:2px solid #c49a55;
- border-radius:50%;
- height:55px;
- display:flex;
- align-items:center;
- justify-content:center;
- color:#d6ad69;
- font-size:22px;
-}
-.cup.done{background:#c49a55;color:#211710}
+.box{background:#302117;border:1px solid #80603a;border-radius:16px;padding:20px;margin:15px 0}
+h2{color:#d6ad69}
+input{width:100%;padding:14px;margin:7px 0;border-radius:8px;border:1px solid #a17b4a;background:#211710;color:white;font-size:16px}
+button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:8px;background:#c49a55;color:#211710;font-size:16px;font-weight:bold}
+.secondary{background:#493323;color:white;border:1px solid #c49a55}
 .hidden{display:none}
-.stat{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
-}
-.stat div{
- background:#211710;
- padding:15px;
- border-radius:8px;
- text-align:center;
- border:1px solid #80603a;
-}
-.stat strong{
- display:block;
- color:#d6ad69;
- font-size:25px;
- margin-top:8px;
-}
-.small{font-size:13px;color:#c9b59b}
-.customer{
- border-bottom:1px solid #80603a;
- padding:12px 0;
-}
+.result{padding:15px;margin-top:12px;background:#211710;border:1px solid #c49a55;border-radius:10px}
+.cups{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}
+.cup{height:55px;border:2px solid #c49a55;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#d6ad69}
+.done{background:#c49a55;color:#211710}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat div{background:#211710;padding:15px;text-align:center;border-radius:8px}
+.stat strong{display:block;color:#d6ad69;font-size:24px;margin-top:8px}
+.customer{padding:12px 0;border-bottom:1px solid #80603a}
+#status{padding:10px;color:#d6ad69;text-align:center}
 </style>
 </head>
 
@@ -123,18 +40,238 @@ button.secondary{
 
 <div class="container">
 
+<div id="status">جاري الاتصال بقاعدة البيانات...</div>
+
 <div class="box">
 <h2>☕ كارت العميل</h2>
-<p class="small">سجل بياناتك وتابع أكوابك المجانية.</p>
+<p>سجل بياناتك وتابع أكوابك المجانية.</p>
 
 <input id="name" placeholder="اسم العميل">
 <input id="phone" placeholder="رقم الجوال" type="tel">
 
-<button onclick="registerCustomer()">تسجيل / عرض الكارت</button>
+<button id="registerBtn">تسجيل / عرض الكارت</button>
 
 <div id="customerCard" class="result hidden"></div>
 </div>
 
 <div class="box">
 <h2>🔐 لوحة الكاشير</h2>
-<input id="pin" type="password" placeholder="رمز الكاش
+
+<input id="pin" type="password" placeholder="رمز الكاشير">
+<button id="loginBtn">دخول الكاشير</button>
+
+<div id="cashierPanel" class="hidden">
+
+<input id="searchPhone" placeholder="رقم جوال العميل">
+<button id="searchBtn">بحث عن العميل</button>
+
+<div id="cashierCustomer" class="result hidden"></div>
+
+<button id="addBtn">➕ إضافة كوب مدفوع</button>
+<button id="freeBtn">🎁 صرف القهوة المجانية</button>
+<button id="statsBtn" class="secondary">📊 الإحصائيات</button>
+<button id="inactiveBtn" class="secondary">العملاء الغائبون</button>
+<button id="allBtn" class="secondary">جميع العملاء</button>
+
+<div id="stats" class="result hidden"></div>
+<div id="inactive" class="result hidden"></div>
+<div id="allCustomers" class="result hidden"></div>
+
+</div>
+</div>
+
+<div class="box">
+<h2>⭐ نظام الولاء</h2>
+<p>كل 4 أكواب مدفوعة، الخامس مجانًا من EILAN CAFE.</p>
+</div>
+
+</div>
+
+<script>
+const SUPABASE_URL="https://vjnytyscbguyugdlxong.supabase.co";
+const SUPABASE_KEY="sb_publishable_ux13dW_YEGGnxi12b1uUcw_ztNxdmHK";
+
+let db=null;
+let currentCustomer=null;
+let currentCard=null;
+
+const $=id=>document.getElementById(id);
+
+function message(t){alert(t)}
+
+function phoneClean(p){
+ return p.replace(/[^\d+]/g,"");
+}
+
+function setStatus(t){
+ $("status").textContent=t;
+}
+
+function hide(id){
+ $(id).classList.add("hidden");
+}
+
+function show(id){
+ $(id).classList.remove("hidden");
+}
+
+async function start(){
+ try{
+  if(!window.supabase){
+   throw new Error("تعذر تحميل مكتبة الاتصال بقاعدة البيانات");
+  }
+
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+  const {error}=await db.from("customers").select("id").limit(1);
+
+  if(error)throw error;
+
+  setStatus("متصل بقاعدة بيانات EILAN بنجاح ✓");
+
+ }catch(e){
+  setStatus("مشكلة في الاتصال: "+e.message);
+ }
+}
+
+async function registerCustomer(){
+ try{
+  if(!db)throw new Error("قاعدة البيانات غير متصلة");
+
+  const name=$("name").value.trim();
+  const phone=phoneClean($("phone").value);
+
+  if(!name||!phone){
+   message("اكتب الاسم ورقم الجوال");
+   return;
+  }
+
+  setStatus("جاري تسجيل العميل...");
+
+  let {data:customer,error}=await db
+   .from("customers")
+   .select("*")
+   .eq("phone",phone)
+   .maybeSingle();
+
+  if(error)throw error;
+
+  if(!customer){
+   const result=await db
+    .from("customers")
+    .insert([{name,phone}])
+    .select()
+    .single();
+
+   if(result.error)throw result.error;
+   customer=result.data;
+  }
+
+  let {data:card,error:cardError}=await db
+   .from("loyalty_cards")
+   .select("*")
+   .eq("customer_id",customer.id)
+   .maybeSingle();
+
+  if(cardError)throw cardError;
+
+  if(!card){
+   const result=await db
+    .from("loyalty_cards")
+    .insert([{customer_id:customer.id,cups:0}])
+    .select()
+    .single();
+
+   if(result.error)throw result.error;
+   card=result.data;
+  }
+
+  currentCustomer=customer;
+  currentCard=card;
+
+  displayCard();
+  setStatus("تم تحميل كارت العميل بنجاح ✓");
+
+ }catch(e){
+  setStatus("خطأ: "+e.message);
+  message("تعذر التسجيل: "+e.message);
+ }
+}
+
+function displayCard(){
+ const cups=Number(currentCard.cups)||0;
+
+ let html=`
+ <h2>مرحبًا ${currentCustomer.name} ❤️</h2>
+ <p>رقم الجوال: ${currentCustomer.phone}</p>
+ <p>الأكواب: ${cups} من 4</p>
+ <div class="cups">`;
+
+ for(let i=1;i<=4;i++){
+  html+=`<div class="cup ${i<=cups?"done":""}">${i<=cups?"✓":"☕"}</div>`;
+ }
+
+ html+=`</div>`;
+
+ html+=cups>=4
+ ?"<h3>🎉 القهوة المجانية مستحقة!</h3>"
+ :`<p>باقي ${4-cups} أكواب للحصول على المجاني.</p>`;
+
+ $("customerCard").innerHTML=html;
+ show("customerCard");
+}
+
+async function loginCashier(){
+ if($("pin").value!=="2468"){
+  message("رمز الكاشير غير صحيح");
+  return;
+ }
+
+ show("cashierPanel");
+ message("تم فتح لوحة الكاشير");
+}
+
+async function findCustomer(){
+ try{
+  const phone=phoneClean($("searchPhone").value);
+  if(!phone)throw new Error("اكتب رقم الجوال");
+
+  const {data:customer,error}=await db
+   .from("customers")
+   .select("*")
+   .eq("phone",phone)
+   .maybeSingle();
+
+  if(error)throw error;
+  if(!customer)throw new Error("العميل غير موجود");
+
+  const {data:card,error:cardError}=await db
+   .from("loyalty_cards")
+   .select("*")
+   .eq("customer_id",customer.id)
+   .maybeSingle();
+
+  if(cardError)throw cardError;
+  if(!card)throw new Error("لا يوجد كارت لهذا العميل");
+
+  currentCustomer=customer;
+  currentCard=card;
+  displayCashier();
+
+ }catch(e){
+  message(e.message);
+ }
+}
+
+function displayCashier(){
+ $("cashierCustomer").innerHTML=`
+ <h2>${currentCustomer.name}</h2>
+ <p>${currentCustomer.phone}</p>
+ <h3>الأكواب الحالية: ${currentCard.cups} من 4</h3>
+ `;
+ show("cashierCustomer");
+}
+
+async function addCup(){
+ try{
+  if(!currentCustomer||!currentCard)throw new
