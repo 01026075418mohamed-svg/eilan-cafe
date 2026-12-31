@@ -100,11 +100,13 @@ async function registerCustomer(){
   if(error)throw error;
   data=Array.isArray(data)?data[0]:null;
   if(!data){
-   const result=await db.from("customers").insert({name,phone,coffees_count:0,free_coffees:0,last_visit:new Date().toISOString()}).select("*").single();
-   if(result.error)throw result.error; data=result.data;
+   const result=await db.from("customers").insert({name,phone,coffees_count:0,free_coffees:0,last_visit:new Date().toISOString()}).select("*").limit(1);
+   if(result.error)throw result.error; data=Array.isArray(result.data)?result.data[0]:null;
+   if(!data)throw new Error("تم إرسال التسجيل لكن لم يرجع سجل العميل. راجع صلاحية SELECT في RLS.");
   }else if(data.name!==name){
-   const result=await db.from("customers").update({name}).eq("id",data.id).select("*").single();
-   if(result.error)throw result.error; data=result.data;
+   const result=await db.from("customers").update({name}).eq("id",data.id).select("*").limit(1);
+   if(result.error)throw result.error; data=Array.isArray(result.data)?result.data[0]:null;
+   if(!data)throw new Error("لم يتم تحديث اسم العميل. راجع صلاحيات UPDATE وSELECT في RLS.");
   }
   showCard(data);msg("customerStatus","✅ تم عرض كارت العميل وحفظ بياناته.");
  }catch(e){msg("customerStatus","تعذر التسجيل: "+e.message);}
@@ -121,18 +123,24 @@ async function findCustomer(){
 }
 async function updateCustomer(isFree){
  if(!cashierCustomer)return;
+ const actionButton=isFree?$("freeCupBtn"):$("addCupBtn");
+ if(actionButton.disabled)return;
+ actionButton.disabled=true;
  try{
   const count=Number(cashierCustomer.coffees_count||0);
   if(isFree && count<4)throw new Error("العميل لم يجمع 4 أكواب بعد.");
   const patch=isFree?{coffees_count:count-4,free_coffees:Number(cashierCustomer.free_coffees||0)+1,last_visit:new Date().toISOString()}:
    {coffees_count:count+1,last_visit:new Date().toISOString()};
-  const {data,error}=await db.from("customers").update(patch).eq("id",cashierCustomer.id).select("*").single();
-  if(error)throw error;
+  const result=await db.from("customers").update(patch).eq("id",cashierCustomer.id).select("*").limit(1);
+  if(result.error)throw result.error;
+  const data=Array.isArray(result.data)?result.data[0]:null;
+  if(!data)throw new Error("لم يتم تحديث رصيد العميل. تأكد من صلاحية UPDATE وSELECT في سياسات RLS.");
   const action=isFree?"free_coffee":"paid_cup";
   const visit=await db.from("loyalty_visits").insert({customer_id:data.id,action});
   if(visit.error)throw new Error("تم تحديث رصيد العميل لكن تعذر تسجيل الزيارة: "+visit.error.message);
   cashierCustomer=data;msg("cashierStatus",`✅ ${isFree?"تم صرف القهوة المجانية":"تم إضافة كوب مدفوع"}.\nالأكواب الحالية: ${data.coffees_count||0}`);
  }catch(e){msg("cashierStatus","❌ "+e.message)}
+ finally{actionButton.disabled=false;}
 }
 async function stats(){
  try{
