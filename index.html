@@ -3,599 +3,138 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EILAN CAFE | Loyalty</title>
-
+<title>EILAN CAFE | كارت الولاء</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-
 body{
-margin:0;
-font-family:Arial;
-background:#211710;
-color:white;
-text-align:center;
+ margin:0;
+ font-family:Arial;
+ background:#211710;
+ color:#fff;
 }
-
-.container{
-max-width:450px;
-margin:auto;
-padding:18px;
+header{
+ text-align:center;
+ padding:28px 10px;
+ background:#140e0a;
+ border-bottom:2px solid #c49a55;
 }
-
-h1{
-color:#d8b47a;
-font-size:36px;
+header h1{
+ color:#d6ad69;
+ letter-spacing:4px;
+ margin:0;
+ font-size:32px;
 }
-
-.card{
-background:linear-gradient(135deg,#4b3020,#17100b);
-border:2px solid #c8a36a;
-border-radius:22px;
-padding:22px;
-margin:20px 0;
+header p{color:#d6ad69}
+.container{max-width:600px;margin:auto;padding:15px}
+.box{
+ background:#302117;
+ border:1px solid #80603a;
+ border-radius:14px;
+ padding:18px;
+ margin:15px 0;
 }
-
-h2{color:#d8b47a}
-
-input,button{
-width:100%;
-padding:15px;
-margin:8px 0;
-border-radius:12px;
-font-size:16px;
-}
-
+h2{color:#d6ad69;font-size:20px}
 input{
-border:none;
-background:white;
-color:#222;
+ width:100%;
+ padding:13px;
+ margin:7px 0;
+ border:1px solid #a17b4a;
+ border-radius:8px;
+ background:#211710;
+ color:white;
+ font-size:16px;
 }
-
 button{
-border:none;
-background:#c8a36a;
-color:#211710;
-font-weight:bold;
-cursor:pointer;
+ width:100%;
+ padding:13px;
+ margin:6px 0;
+ border:0;
+ border-radius:8px;
+ background:#c49a55;
+ color:#211710;
+ font-weight:bold;
+ font-size:16px;
+ cursor:pointer;
 }
-
-button:active{opacity:.7}
-
+button.secondary{
+ background:#493323;
+ color:white;
+ border:1px solid #c49a55;
+}
+.result{
+ background:#211710;
+ border:1px solid #c49a55;
+ padding:15px;
+ border-radius:10px;
+ margin-top:12px;
+}
 .cups{
-display:grid;
-grid-template-columns:repeat(4,1fr);
-gap:8px;
-margin:20px 0;
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+ margin:15px 0;
 }
-
 .cup{
-border:1px solid #c8a36a;
-border-radius:50%;
-padding:17px 5px;
+ border:2px solid #c49a55;
+ border-radius:50%;
+ height:55px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#d6ad69;
+ font-size:22px;
 }
-
-.active{
-background:#c8a36a;
-color:#211710;
-}
-
+.cup.done{background:#c49a55;color:#211710}
+.hidden{display:none}
 .stat{
-background:#33251b;
-border:1px solid #c8a36a;
-border-radius:12px;
-padding:15px;
-margin:10px 0;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
 }
-
-.stat b{
-display:block;
-font-size:27px;
-color:#d8b47a;
-margin-top:8px;
+.stat div{
+ background:#211710;
+ padding:15px;
+ border-radius:8px;
+ text-align:center;
+ border:1px solid #80603a;
 }
-
-#message{
-color:#d8b47a;
-font-weight:bold;
+.stat strong{
+ display:block;
+ color:#d6ad69;
+ font-size:25px;
+ margin-top:8px;
 }
-
-#stats{
-display:none;
-}
-
-.small{
-font-size:13px;
-color:#d8b47a;
+.small{font-size:13px;color:#c9b59b}
+.customer{
+ border-bottom:1px solid #80603a;
+ padding:12px 0;
 }
 </style>
 </head>
 
 <body>
 
+<header>
+<h1>EILAN</h1>
+<p>CAFE | كارت الولاء الرقمي</p>
+</header>
+
 <div class="container">
 
-<h1>EILAN CAFE</h1>
-<p>كارت الولاء الرقمي ☕</p>
-
-<!-- كارت العميل -->
-
-<div class="card">
-
-<h2>كارت العميل</h2>
+<div class="box">
+<h2>☕ كارت العميل</h2>
+<p class="small">سجل بياناتك وتابع أكوابك المجانية.</p>
 
 <input id="name" placeholder="اسم العميل">
+<input id="phone" placeholder="رقم الجوال" type="tel">
 
-<input id="phone" type="tel"
-placeholder="رقم الجوال 05xxxxxxxx">
+<button onclick="registerCustomer()">تسجيل / عرض الكارت</button>
 
-<button onclick="register()">
-تسجيل / عرض الكارت
-</button>
-
-<h3 id="customerName"></h3>
-
-<div class="cups" id="cups"></div>
-
-<h3 id="status">كل 4 أكواب والخامس مجاني 🎁</h3>
-
+<div id="customerCard" class="result hidden"></div>
 </div>
 
-<!-- لوحة الكاشير -->
-
-<div class="card">
-
-<h2>لوحة الكاشير</h2>
-
-<input id="cashPhone"
-placeholder="رقم جوال العميل">
-
-<input id="pin"
-type="password"
-placeholder="رمز الكاشير">
-
-<button onclick="addCup()">
-☕ إضافة كوب مدفوع
-</button>
-
-<button onclick="redeem()">
-🎁 صرف القهوة المجانية
-</button>
-
-<button onclick="showStats()">
-📊 إحصائيات الكافيه
-</button>
-
-<p id="message"></p>
-
-</div>
-
-<!-- الإحصائيات -->
-
-<div class="card" id="stats">
-
-<h2>📊 إحصائيات EILAN</h2>
-
-<div class="stat">
-إجمالي العملاء
-<b id="totalCustomers">0</b>
-</div>
-
-<div class="stat">
-إجمالي الزيارات المسجلة
-<b id="totalVisits">0</b>
-</div>
-
-<div class="stat">
-الأكواب المجمعة حاليًا
-<b id="totalCups">0</b>
-</div>
-
-<div class="stat">
-القهوة المجانية المصروفة
-<b id="freeCoffees">0</b>
-</div>
-
-<div class="stat">
-العملاء النشطون
-<b id="activeCustomers">0</b>
-</div>
-
-<div class="stat">
-العملاء الغائبون 14 يومًا
-<b id="inactiveCustomers">0</b>
-</div>
-
-<h3>العملاء الغائبون</h3>
-
-<div id="inactiveList"></div>
-
-<button onclick="showStats()">
-🔄 تحديث الإحصائيات
-</button>
-
-</div>
-
-<p class="small">EILAN CAFE © 2026</p>
-
-</div>
-
-<script>
-
-const SUPABASE_URL =
-"https://vjnytyscbguyugdlxong.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_ux13dW_YEGGnxi12b1uUcw_ztNxdmHK";
-
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-let currentCustomer = null;
-
-const cashierPin = "2468";
-
-function msg(text){
-document.getElementById("message").innerText=text;
-}
-
-// تسجيل العميل
-
-async function register(){
-
-const name=document.getElementById("name").value.trim();
-
-const phone=document.getElementById("phone").value.trim();
-
-if(!name || !/^05\d{8}$/.test(phone)){
-alert("اكتب الاسم ورقم الجوال الصحيح");
-return;
-}
-
-let {data:customer,error}=await db
-.from("customers")
-.select("*")
-.eq("phone",phone)
-.maybeSingle();
-
-if(error){
-alert("خطأ في البحث عن العميل");
-return;
-}
-
-if(!customer){
-
-const result=await db
-.from("customers")
-.insert({name,phone})
-.select()
-.single();
-
-if(result.error){
-alert("تعذر تسجيل العميل: "+result.error.message);
-return;
-}
-
-customer=result.data;
-
-}
-
-currentCustomer=customer;
-
-await loadCard();
-
-}
-
-// تحميل الكارت
-
-async function loadCard(){
-
-if(!currentCustomer)return;
-
-let {data,error}=await db
-.from("loyalty_cards")
-.select("*")
-.eq("customer_id",currentCustomer.id)
-.maybeSingle();
-
-if(error){
-alert("تعذر تحميل الكارت");
-return;
-}
-
-if(!data){
-
-const result=await db
-.from("loyalty_cards")
-.insert({
-customer_id:currentCustomer.id,
-cups:0
-})
-.select()
-.single();
-
-if(result.error){
-alert("تعذر إنشاء الكارت");
-return;
-}
-
-data=result.data;
-
-}
-
-document.getElementById("customerName").innerText=
-"أهلاً "+currentCustomer.name;
-
-const count=data.cups||0;
-
-document.getElementById("cups").innerHTML="";
-
-for(let i=1;i<=4;i++){
-
-document.getElementById("cups").innerHTML+=
-`<div class="cup ${i<=count?'active':''}">
-☕ ${i}
-</div>`;
-
-}
-
-document.getElementById("status").innerText=
-count>=4
-?"🎉 مبروك! القهوة المجانية مستحقة"
-:`جمعت ${count} من 4 أكواب`;
-
-}
-
-// تسجيل الزيارة
-
-async function recordVisit(customerId,action){
-
-const {error}=await db
-.from("loyalty_visits")
-.insert({
-customer_id:customerId,
-action:action
-});
-
-if(error){
-throw error;
-}
-
-}
-
-// إضافة كوب مدفوع
-
-async function addCup(){
-
-if(document.getElementById("pin").value!==cashierPin){
-alert("رمز الكاشير غير صحيح");
-return;
-}
-
-const phone=document.getElementById("cashPhone").value.trim();
-
-if(!/^05\d{8}$/.test(phone)){
-msg("رقم الجوال غير صحيح");
-return;
-}
-
-const {data:customer,error}=await db
-.from("customers")
-.select("*")
-.eq("phone",phone)
-.maybeSingle();
-
-if(error || !customer){
-msg("العميل غير مسجل");
-return;
-}
-
-const {data:card,error:cardError}=await db
-.from("loyalty_cards")
-.select("*")
-.eq("customer_id",customer.id)
-.maybeSingle();
-
-if(cardError || !card){
-msg("لم يتم العثور على الكارت");
-return;
-}
-
-if(card.cups>=4){
-msg("العميل يستحق القهوة المجانية 🎁");
-return;
-}
-
-const {error:updateError}=await db
-.from("loyalty_cards")
-.update({cups:card.cups+1})
-.eq("id",card.id);
-
-if(updateError){
-msg("تعذر إضافة الكوب");
-return;
-}
-
-try{
-await recordVisit(customer.id,"paid_cup");
-}catch(e){
-msg("تم تحديث الكارت لكن تعذر تسجيل الزيارة");
-return;
-}
-
-currentCustomer=customer;
-
-await loadCard();
-
-msg("تم إضافة كوب مدفوع بنجاح ☕");
-
-}
-
-// صرف القهوة المجانية
-
-async function redeem(){
-
-if(document.getElementById("pin").value!==cashierPin){
-alert("رمز الكاشير غير صحيح");
-return;
-}
-
-const phone=document.getElementById("cashPhone").value.trim();
-
-const {data:customer,error}=await db
-.from("customers")
-.select("*")
-.eq("phone",phone)
-.maybeSingle();
-
-if(error || !customer){
-msg("العميل غير مسجل");
-return;
-}
-
-const {data:card,error:cardError}=await db
-.from("loyalty_cards")
-.select("*")
-.eq("customer_id",customer.id)
-.maybeSingle();
-
-if(cardError || !card || card.cups<4){
-msg("العميل لم يجمع 4 أكواب بعد");
-return;
-}
-
-const {error:updateError}=await db
-.from("loyalty_cards")
-.update({cups:0})
-.eq("id",card.id);
-
-if(updateError){
-msg("تعذر صرف المكافأة");
-return;
-}
-
-try{
-await recordVisit(customer.id,"free_coffee");
-}catch(e){
-msg("تم تصفير الكارت لكن تعذر تسجيل الزيارة");
-return;
-}
-
-currentCustomer=customer;
-
-await loadCard();
-
-msg("تم صرف القهوة المجانية بنجاح 🎁");
-
-}
-
-// لوحة الإحصائيات
-
-async function showStats(){
-
-if(document.getElementById("pin").value!==cashierPin){
-alert("أدخل رمز الكاشير الصحيح");
-return;
-}
-
-const {count:customersCount,error:e1}=await db
-.from("customers")
-.select("id",{count:"exact",head:true});
-
-const {data:visits,error:e2}=await db
-.from("loyalty_visits")
-.select("customer_id,action,created_at");
-
-const {data:cards,error:e3}=await db
-.from("loyalty_cards")
-.select("cups");
-
-if(e1||e2||e3){
-alert("تعذر تحميل الإحصائيات");
-return;
-}
-
-const totalVisits=visits.length;
-
-const freeCount=visits.filter(
-v=>v.action==="free_coffee"
-).length;
-
-const totalCups=cards.reduce(
-(sum,c)=>sum+(c.cups||0),0
-);
-
-const recentCustomers=new Set();
-
-visits.forEach(v=>{
-if(new Date(v.created_at)>=
-new Date(Date.now()-14*24*60*60*1000)){
-recentCustomers.add(String(v.customer_id));
-}
-});
-
-const {data:customers,error:e4}=await db
-.from("customers")
-.select("id,name,phone");
-
-if(e4){
-alert("تعذر تحميل بيانات العملاء");
-return;
-}
-
-const inactive=customers.filter(
-c=>!recentCustomers.has(String(c.id))
-);
-
-document.getElementById("totalCustomers").innerText=
-customersCount||0;
-
-document.getElementById("totalVisits").innerText=
-totalVisits;
-
-document.getElementById("totalCups").innerText=
-totalCups;
-
-document.getElementById("freeCoffees").innerText=
-freeCount;
-
-document.getElementById("activeCustomers").innerText=
-recentCustomers.size;
-
-document.getElementById("inactiveCustomers").innerText=
-inactive.length;
-
-document.getElementById("inactiveList").innerHTML=
-inactive.length
-?inactive.map(c=>
-`<div class="stat">
-${escapeHtml(c.name)}
-<br>
-${escapeHtml(c.phone)}
-</div>`
-).join("")
-:"لا يوجد عملاء غائبون";
-
-document.getElementById("stats").style.display="block";
-
-}
-
-function escapeHtml(value){
-return String(value??"").replace(/[&<>"']/g,function(c){
-return {
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c];
-});
-}
-
-</script>
-
-</body>
-</html>
+<div class="box">
+<h2>🔐 لوحة الكاشير</h2>
+<input id="pin" type="password" placeholder="رمز الكاش
