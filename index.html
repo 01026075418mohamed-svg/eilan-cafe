@@ -96,8 +96,9 @@ async function registerCustomer(){
  if(!name||!phone){msg("customerStatus","اكتب اسم العميل ورقم الجوال.");return}
  if(!db){msg("customerStatus","قاعدة البيانات غير متصلة. حدّث الصفحة وحاول مرة أخرى.");return}
  try{
-  let {data,error}=await db.from("customers").select("*").eq("phone",phone).maybeSingle();
+  let {data,error}=await db.from("customers").select("*").eq("phone",phone).limit(1);
   if(error)throw error;
+  data=Array.isArray(data)?data[0]:null;
   if(!data){
    const result=await db.from("customers").insert({name,phone,coffees_count:0,free_coffees:0,last_visit:new Date().toISOString()}).select("*").single();
    if(result.error)throw result.error; data=result.data;
@@ -112,8 +113,8 @@ async function findCustomer(){
  const phone=cleanPhone($("lookupPhone").value);
  if(!phone){msg("cashierStatus","اكتب رقم الجوال.");return}
  try{
-  const {data,error}=await db.from("customers").select("*").eq("phone",phone).maybeSingle();
-  if(error)throw error;if(!data)throw new Error("العميل غير موجود.");
+  const {data:matches,error}=await db.from("customers").select("*").eq("phone",phone).limit(1);
+  if(error)throw error;const data=Array.isArray(matches)?matches[0]:null;if(!data)throw new Error("العميل غير موجود.");
   cashierCustomer=data;msg("cashierStatus",`العميل: ${data.name}\nالأكواب المسجلة: ${data.coffees_count||0}\nالمجاني المصروف: ${data.free_coffees||0}`);
   $("cashierActions").classList.remove("hidden");
  }catch(e){cashierCustomer=null;$("cashierActions").classList.add("hidden");msg("cashierStatus","❌ "+e.message)}
