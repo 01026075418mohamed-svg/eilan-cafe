@@ -347,7 +347,39 @@ await loadCard();
 msg("تم صرف القهوة المجانية بنجاح 🎁");
 
 }
+async function showStats(){
 
+const {data:customers,error:e1}=await db
+.from("customers")
+.select("id",{count:"exact"});
+
+const {data:visits,error:e2}=await db
+.from("loyalty_visits")
+.select("id",{count:"exact"});
+
+const {data:cards,error:e3}=await db
+.from("loyalty_cards")
+.select("cups");
+
+if(e1||e2||e3){
+alert("تعذر تحميل الإحصائيات");
+return;
+}
+
+let totalCups=0;
+
+cards.forEach(c=>{
+totalCups+=c.cups||0;
+});
+
+alert(
+"📊 إحصائيات EILAN CAFE\n\n"+
+"👥 عدد العملاء: "+customers.length+"\n"+
+"☕ إجمالي الزيارات: "+visits.length+"\n"+
+"🎟️ الأكواب المجمعة: "+totalCups
+);
+
+}
 </script>
 
 </body>
